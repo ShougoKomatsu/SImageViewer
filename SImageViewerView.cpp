@@ -886,6 +886,7 @@ IMPLEMENT_DYNCREATE(CSImageViewerView, CView)
 		}
 			ConvertImage(&imgRGB32,m_image[m_iImageIndex].ProgressImageProcess());
 
+		SetTimer(TIMER_REFRESH,50,0);
 
 
 	}
