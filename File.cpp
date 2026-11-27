@@ -378,7 +378,7 @@ bool ReadAndAppendSingllImage(CString sFilePath, FileFormatList* fileFormatList,
 
 		if(img->IsNull() != true){img->Destroy();}
 
-		bRet = img->Create(iWidth, iHeight, 32);
+		bRet = img->Create(iWidth, iHeight, 32, CImage::createAlphaChannel);
 		if (bRet != TRUE)
 		{
 			::DeleteObject(ii.hbmColor);

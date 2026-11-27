@@ -278,7 +278,7 @@ bool SetColorTable(CImage* imgDst, const RGBQUAD* rgbTable, const int iLength)
 			int iHeight = imgSrc->GetHeight();
 			if(imgDst->IsNull()==false){imgDst->Destroy();}
 
-			imgDst->Create(iWidth, iHeight, max(24, imgSrc->GetBPP()));
+			imgDst->Create(iWidth, iHeight, max(24, imgSrc->GetBPP()), ((imgSrc->GetBPP() == 32) ? CImage::createAlphaChannel : 0 ));
 
 			int iBPP = imgDst->GetBPP();
 			int iColorPitch = (iBPP==24 ? 3 : 4);

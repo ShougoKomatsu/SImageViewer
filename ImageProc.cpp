@@ -117,16 +117,8 @@ bool CopyImage_CImage(const CImage* imgSrc, CImage* imgDst)
 
 	if (imgDst->IsNull() != true) {imgDst->Destroy();}
 
-	if(imgSrc->GetBPP() == 32)
-	{
-		HRESULT hr = imgDst->Create(imgSrc->GetWidth(),imgSrc->GetHeight(),imgSrc->GetBPP(), CImage::createAlphaChannel );
-		if (FAILED(hr)) {return false;}
-	}
-	else
-	{
-		HRESULT hr = imgDst->Create(imgSrc->GetWidth(),imgSrc->GetHeight(),imgSrc->GetBPP());
-		if (FAILED(hr)) {return false;}
-	}
+	HRESULT hr = imgDst->Create(imgSrc->GetWidth(),imgSrc->GetHeight(),imgSrc->GetBPP(), ((imgSrc->GetBPP() == 32) ? CImage::createAlphaChannel : 0 ));
+	if (FAILED(hr)) {return false;}
 	BYTE* pbyDataSrc = (BYTE*)imgSrc->GetBits();
 	BYTE* pbyDataDst = (BYTE*)imgDst->GetBits();
 
@@ -470,7 +462,7 @@ bool ClipImage(const CImage* imgOriginal, CImage* imgClipped, const int iR0, con
 	if (iBPP_src == 0) {return false;}
 
 	if (imgClipped->IsNull() != true){imgClipped->Destroy();}
-	HRESULT hr = imgClipped->Create(iClipWidth, iClipHeight, iBPP_src);
+	HRESULT hr = imgClipped->Create(iClipWidth, iClipHeight, iBPP_src, ((iBPP_src == 32) ? CImage::createAlphaChannel : 0 ));
 	if (FAILED(hr)) {return false;}
 
 	if (iBPP_src <= 8) 
@@ -683,7 +675,7 @@ bool ReadCImageFromData(const BYTE* byData, const SIZE_T dataSize, CImage* imgDs
 	}
 
 	if(imgDst->IsNull()!=true){imgDst->Destroy();};
-	HRESULT hr = imgDst->Create(iWidth, abs(iHeight), iBPP_src);
+	HRESULT hr = imgDst->Create(iWidth, abs(iHeight), iBPP_src, ((iBPP_src == 32) ? CImage::createAlphaChannel : 0 ));
 	if (FAILED(hr)) {SAFE_DELETE(byData); return false;}
 
 	if ((iBPP_src <= 8) && (iColors > 0))
@@ -1293,7 +1285,7 @@ bool ConvertImage_LossLess(const CImage* imgSrc, const int iBPPDst, CImage* imgD
 	_ConvertImage(imgSrc,&imgRGB);
 
 	if(imgDst->IsNull() != true){imgDst->Destroy();}
-	imgDst->Create(imgRGB.iWidth, imgRGB.iHeight, iBPPDst);
+	imgDst->Create(imgRGB.iWidth, imgRGB.iHeight, iBPPDst, ((iBPPDst == 32) ? CImage::createAlphaChannel : 0 ));
 	BYTE* pbyDataDst = (BYTE*)imgDst->GetBits();
 	int iPitch_dst=imgDst->GetPitch();
 
@@ -2173,7 +2165,7 @@ inline bool IsColorSame(const BYTE* pbyDataTemp, const int iPitch, const int iCo
 		int iHeightSrc = imgSrc->GetHeight();
 
 		if(imgDst->IsNull() != true){imgDst->Destroy();}
-		imgDst->Create(iWidth_Dst, iHeight_Dst,32);
+		imgDst->Create(iWidth_Dst, iHeight_Dst,32, CImage::createAlphaChannel );
 		
 		int iROffset=0;
 		int iCOffset=0;
@@ -2710,7 +2702,7 @@ inline bool IsColorSame(const BYTE* pbyDataTemp, const int iPitch, const int iCo
 		GetColorConversionTable(rgbqTable, iPopularOrder, iColors, rgbqTablePopularOrder, 1ul<<min(24, iBPP), iConversionTable);
 
 		if (imgDst->IsNull() != true) {imgDst->Destroy();}
-		imgDst->Create(iWidth, iHeight,iBPP);
+		imgDst->Create(iWidth, iHeight,iBPP, ((iBPP == 32) ? CImage::createAlphaChannel : 0 ));
 
 
 
@@ -3206,7 +3198,7 @@ inline bool IsColorSame(const BYTE* pbyDataTemp, const int iPitch, const int iCo
 
 
 		if (imgDst->IsNull() != true) {imgDst->Destroy();}
-		imgDst->Create(iWidth, iHeight,iBPP);
+		imgDst->Create(iWidth, iHeight,iBPP, ((iBPP == 32) ? CImage::createAlphaChannel : 0 ));
 		SetColorTable(imgDst, rgbqResult, 1<<min(24, iBPP));
 		SAFE_DELETE(rgbqResult);
 
@@ -3247,7 +3239,7 @@ inline bool IsColorSame(const BYTE* pbyDataTemp, const int iPitch, const int iCo
 		int iWidth = imgRGB->iWidth;
 
 		if(imgDst->IsNull()!=false){imgDst->Destroy();}
-		imgDst->Create(iWidth,iHeight, iBPPDst);
+		imgDst->Create(iWidth,iHeight, iBPPDst, ((iBPPDst == 32) ? CImage::createAlphaChannel : 0 ));
 		int iPitch_dst = imgDst->GetPitch();
 		BYTE* pbyDataDst = (BYTE*)imgDst->GetBits();
 
@@ -3441,7 +3433,7 @@ inline bool IsColorSame(const BYTE* pbyDataTemp, const int iPitch, const int iCo
 
 		DemosaicColor(imgRGB.byImgR,iWidth,iHeight,i00,i01,i10,i11,COLOR_B,imgRGBResult.byImgB);
 
-		imgDst->Create(iWidth, iHeight, max(24, imgSrc->GetBPP()));
+		imgDst->Create(iWidth, iHeight, max(24, imgSrc->GetBPP()), ((imgSrc->GetBPP() == 32) ? CImage::createAlphaChannel : 0 ));
 		
 		int iBPP = imgDst->GetBPP();
 		int iColorPitch = (iBPP==24 ? 3 : 4);
@@ -3720,7 +3712,7 @@ inline bool IsColorSame(const BYTE* pbyDataTemp, const int iPitch, const int iCo
 	{
 		if(imgDst->IsNull() != true){imgDst->Destroy();}
 
-		imgDst->Create(imgSrcBase->GetWidth(), imgSrcBase->GetHeight(), (max(imgSrcBase->GetBPP(),24) == 32 ? 32: 24));
+		imgDst->Create(imgSrcBase->GetWidth(), imgSrcBase->GetHeight(), (max(imgSrcBase->GetBPP(),24) == 32 ? 32: 24), ((imgSrcBase->GetBPP() == 32) ? CImage::createAlphaChannel : 0 ));
 
 		if(imgSrcBase->GetBPP()==imgDst->GetBPP())
 		{
