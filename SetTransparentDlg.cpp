@@ -27,6 +27,7 @@ void CSetTransparentDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_SET_TRANSPARENT_STATIC_BEFORE, m_pictureBefore);
 	DDX_Control(pDX, IDC_SET_TRANSPARENT_STATIC_AFTER, m_pictureAfter);
 	DDX_Control(pDX, IDC_SET_TRANSPARENT_STATIC_COLOR1, m_pictureColor1);
+	DDX_Control(pDX, IDC_SET_TRANSPARENT_STATIC_COLOR2, m_pictureColor2);
 
 	DDX_Text(pDX, IDC_SET_TRANSPARENT_EDIT_ALPHA, m_sEditUniAlpha);
     DDX_Control(pDX, IDC_SET_TRANSPARENT_EDIT_ALPHA, m_editUniAlpha);
@@ -58,10 +59,13 @@ BOOL CSetTransparentDlg::OnInitDialog()
     m_pictureAfter.Refresh();
 
 	GenHSImage(&m_imageColor1, 256, 256, 0, 360, 0, 1, 1);
-	m_pictureColor1.m_image.Set(IMAGE_TYPE_CIMAGE, NULL, NULL, 0, 0, &m_image, VALUE_IMAGE_CLIP_0_TO_255, _T("temp"));
+	m_pictureColor1.m_image.Set(IMAGE_TYPE_CIMAGE, NULL, NULL, 0, 0, &m_imageColor1, VALUE_IMAGE_CLIP_0_TO_255, _T("temp"));
 	m_pictureColor1.Refresh();
 
-	m_pictureColor1.view.m_HBar1_i.Set(10, 0, 100, m_imageColor1.GetWidth()-1);
+	m_pictureColor1.view.m_HBar1_i.Set(100, 0, 100, m_imageColor1.GetWidth()-1);
+	m_pictureColor1.view.m_HBar2_i.Set(200, 0, 200, m_imageColor1.GetWidth()-1);
+	m_pictureColor1.view.m_VBar1_i.Set(0, 100, m_imageColor1.GetHeight()-1, 100);
+	m_pictureColor1.view.m_VBar2_i.Set(0, 200, m_imageColor1.GetHeight()-1, 200);
 	
 //	m_pictureColor1.m_bHBar2=true;
 //	m_pictureColor1.m_iHBar2=100;

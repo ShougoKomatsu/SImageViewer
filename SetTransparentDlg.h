@@ -16,9 +16,11 @@ public:
 	CImage m_imageTransparent;
 
 	CImage m_imageColor1;
+	CImage m_imageColor2;
 	CPictureCtrlEx m_pictureBefore;
 	CPictureCtrlEx m_pictureAfter;
 	CPictureCtrlEx m_pictureColor1;
+	CPictureCtrlEx m_pictureColor2;
 
 	int m_iUniAlpha;
 	CEditEx m_editUniAlpha;
