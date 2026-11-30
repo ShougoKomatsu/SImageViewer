@@ -67,6 +67,10 @@ BOOL CSetTransparentDlg::OnInitDialog()
 	m_pictureColor1.view.m_VBar1_i.Set(0, 100, m_imageColor1.GetHeight()-1, 100);
 	m_pictureColor1.view.m_VBar2_i.Set(0, 200, m_imageColor1.GetHeight()-1, 200);
 	
+	GenSVImage(&m_imageColor2, 256, 256, 0, 0, 1, 0, 1);
+	m_pictureColor2.m_image.Set(IMAGE_TYPE_CIMAGE, NULL, NULL, 0, 0, &m_imageColor2, VALUE_IMAGE_CLIP_0_TO_255, _T("temp"));
+	m_pictureColor2.Refresh();
+
 //	m_pictureColor1.m_bHBar2=true;
 //	m_pictureColor1.m_iHBar2=100;
 	
