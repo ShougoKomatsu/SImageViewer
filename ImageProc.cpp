@@ -477,13 +477,22 @@ bool ClipImage(const CImage* imgOriginal, CImage* imgClipped, const int iR0, con
 			SAFE_DELETE(srcTable);
 		}
 	}
-
 	int iPitch_src = imgOriginal->GetPitch();
 	int iPitch_dst = imgClipped->GetPitch();
 
 	BYTE* pbyDataSrc = (BYTE*)imgOriginal->GetBits();
 	BYTE* pbyDataDst = (BYTE*)imgClipped->GetBits();
-
+	
+	int iLineLength = abs(iPitch_src);
+	for(int r=0; r< imgOriginal->GetHeight(); r++)
+	{
+		for(int c=0; c< iLineLength; c++)
+		{
+			pbyDataDst[r*iPitch_dst+c] = pbyDataSrc[r*iPitch_src+c];
+		}
+	}
+	//1BPP‰æ‘œ‚Å‚ÍƒRƒs[‚Å‚«‚Ä‚¢‚È‚¢
+	/*
 	bool bSrcBottomUp = (iPitch_src > 0);
 	bool bDstBottomUp = (iPitch_dst > 0);
 
@@ -514,6 +523,7 @@ bool ClipImage(const CImage* imgOriginal, CImage* imgClipped, const int iR0, con
 
 		memcpy(pDstLine, pSrcLine, iClipWidth * iSrcByPP);
 	}
+	*/
 	return true;
 }
 
