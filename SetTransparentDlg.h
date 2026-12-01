@@ -15,6 +15,13 @@ public:
 	CImage m_image;
 	CImage m_imageTransparent;
 
+	double dH_Max;
+	double dH_Min;
+	double dS_Max;
+	double dS_Min;
+	double dV_Max;
+	double dV_Min;
+
 	CImage m_imageColor1;
 	CImage m_imageColor2;
 	CPictureCtrlEx m_pictureBefore;

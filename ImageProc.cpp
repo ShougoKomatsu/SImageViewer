@@ -3593,11 +3593,11 @@ inline bool IsColorSame(const BYTE* pbyDataTemp, const int iPitch, const int iCo
 		if(imgDst->IsNull()!=true){imgDst->Destroy();}
 		imgDst->Create(iWidth, iHeight, 24);
 
-		double dSs=max(0, min(1, min(dSaturation0to1Min, dSaturation0to1Max)));
-		double dSe=max(0, min(1, max(dSaturation0to1Min, dSaturation0to1Max)));
+		double dSs=max(0, min(1, dSaturation0to1Min));
+		double dSe=max(0, min(1, dSaturation0to1Max));
 
-		double dVs=max(0, min(1, min(dBrightness0to1Min, dBrightness0to1Max)));
-		double dVe=max(0, min(1, max(dBrightness0to1Min, dBrightness0to1Max)));
+		double dVs=max(0, min(1, dBrightness0to1Min));
+		double dVe=max(0, min(1,  dBrightness0to1Max));
 
 
 		double dSStep = (dSe-dSs)/((iWidth-1)*1.0);
@@ -3614,6 +3614,38 @@ inline bool IsColorSame(const BYTE* pbyDataTemp, const int iPitch, const int iCo
 				double dH=dHue0to360;
 				double dS=dSs+c*dSStep;
 				double dV=dVs+(iHeight-1-r)*dVStep;
+				HSVtoRGB(&(pbyData[r*iPitch+c*3+2]), &(pbyData[r*iPitch+c*3+1]), &(pbyData[r*iPitch+c*3+0]), dH, dS, dV);
+			}
+		}
+		return;
+	}
+	
+	void GenVSImage(CImage* imgDst, const int iWidth, const int iHeight, const double dHue0to360, const double dBrightness0to1Min, const double dBrightness0to1Max, const double dSaturation0to1Min, const double dSaturation0to1Max)
+	{
+		if(imgDst->IsNull()!=true){imgDst->Destroy();}
+		imgDst->Create(iWidth, iHeight, 24);
+
+		double dSs=max(0, min(1, dSaturation0to1Min));
+		double dSe=max(0, min(1, dSaturation0to1Max));
+
+		double dVs=max(0, min(1, dBrightness0to1Min));
+		double dVe=max(0, min(1, dBrightness0to1Max));
+
+
+		double dSStep = (dSe-dSs)/((iHeight-1)*1.0);
+		double dVStep = (dVe-dVs)/((iWidth-1)*1.0);
+
+		BYTE* pbyData=(BYTE*)imgDst->GetBits();
+		int iPitch = imgDst->GetPitch();
+
+
+		for(int r=0; r<iHeight; r++)
+		{
+			for(int c=0; c<iWidth; c++)
+			{
+				double dH=dHue0to360;
+				double dV=dVs+c*dVStep;
+				double dS=dSs+(iHeight-1-r)*dSStep;
 				HSVtoRGB(&(pbyData[r*iPitch+c*3+2]), &(pbyData[r*iPitch+c*3+1]), &(pbyData[r*iPitch+c*3+0]), dH, dS, dV);
 			}
 		}

@@ -62,12 +62,33 @@ BOOL CSetTransparentDlg::OnInitDialog()
 	m_pictureColor1.m_image.Set(IMAGE_TYPE_CIMAGE, NULL, NULL, 0, 0, &m_imageColor1, VALUE_IMAGE_CLIP_0_TO_255, _T("temp"));
 	m_pictureColor1.Refresh();
 
-	m_pictureColor1.view.m_HBar1_i.Set(100, 0, 100, m_imageColor1.GetWidth()-1);
-	m_pictureColor1.view.m_HBar2_i.Set(200, 0, 200, m_imageColor1.GetWidth()-1);
-	m_pictureColor1.view.m_VBar1_i.Set(0, 100, m_imageColor1.GetHeight()-1, 100);
-	m_pictureColor1.view.m_VBar2_i.Set(0, 200, m_imageColor1.GetHeight()-1, 200);
+	dH_Min = 110;
+	dH_Max = 130;
+
+	dS_Min = 0.5;
+	dS_Max = 0.7;
 	
-	GenSVImage(&m_imageColor2, 256, 256, 0, 0, 1, 0, 1);
+	dV_Min = 0.7;
+	dV_Max = 0.9;
+
+	int iRMin = min(255, max(0, 256 - dS_Max * 256));
+	int iRMax = min(255, max(0, 256 - dS_Min * 256));
+	int iCMin = min(255, max(0, dH_Max/360.0 * 256));
+	int iCMax = min(255, max(0, dH_Min/360.0 * 256));
+	CRect rect;
+	rect.SetRect(iCMin, iRMin, iCMax, iRMax);
+	m_pictureColor1.view.SetRect_i(&rect);
+	
+	GenVSImage(&m_imageColor2, 256, 256, (dH_Min+dH_Max)/2, 1, 0, 0, 1);
+
+	iCMin = min(255, max(0, 256 - dV_Max * 256));	
+	iCMax = min(255, max(0, 256 - dV_Min * 256));
+	iRMin = min(255, max(0, 256 - dS_Max * 256));
+	iRMax = min(255, max(0, 256 - dS_Min * 256));
+
+	rect.SetRect(iCMin, iRMin, iCMax, iRMax);
+	m_pictureColor2.view.SetRect_i(&rect);
+
 	m_pictureColor2.m_image.Set(IMAGE_TYPE_CIMAGE, NULL, NULL, 0, 0, &m_imageColor2, VALUE_IMAGE_CLIP_0_TO_255, _T("temp"));
 	m_pictureColor2.Refresh();
 
