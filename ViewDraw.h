@@ -9,6 +9,7 @@ extern double g_dScale[SCALE_VAR_NUM];
 
 enum MOUSE_MODE
 {
+	CHANGE_OUT_OF_REGION = -1,
 	CHANGE_NONE = 0,
 	CHANGE_ZOOMUP = 1,
 	CHANGE_L = 2,
@@ -173,6 +174,7 @@ public:
 	void SetRect_v(const CRect* rect_in){ if(rect_in==NULL){m_Rect_v.SetRectEmpty();}else{m_Rect_v=(*rect_in);}}
 	void Init()
 	{
+		m_enumMouseMode = CHANGE_NONE;
 	m_byBG_R=127;
 	m_byBG_G=127;
 	m_byBG_B=127;

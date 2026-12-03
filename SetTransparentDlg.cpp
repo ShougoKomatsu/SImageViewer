@@ -38,6 +38,7 @@ BEGIN_MESSAGE_MAP(CSetTransparentDlg, CDialogEx)
 	ON_WM_MOUSEMOVE()
 	ON_BN_CLICKED(IDOK, &CSetTransparentDlg::OnBnClickedOk)
 	ON_EN_CHANGE(IDC_SET_TRANSPARENT_EDIT_ALPHA, &CSetTransparentDlg::OnChangeSetTransparentEditAlpha)
+	ON_WM_SETCURSOR()
 END_MESSAGE_MAP()
 
 
@@ -73,8 +74,8 @@ BOOL CSetTransparentDlg::OnInitDialog()
 
 	int iRMin = min(255, max(0, 256 - dS_Max * 256));
 	int iRMax = min(255, max(0, 256 - dS_Min * 256));
-	int iCMin = min(255, max(0, dH_Max/360.0 * 256));
-	int iCMax = min(255, max(0, dH_Min/360.0 * 256));
+	int iCMin = min(255, max(0, dH_Min/360.0 * 256));
+	int iCMax = min(255, max(0, dH_Max/360.0 * 256));
 	CRect rect;
 	rect.SetRect(iCMin, iRMin, iCMax, iRMax);
 	m_pictureColor1.view.SetRect_i(&rect);
@@ -106,6 +107,19 @@ BOOL CSetTransparentDlg::OnInitDialog()
 }
 
 
+BOOL CSetTransparentDlg::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
+{
+		if(m_pictureColor1.view.OnSetCursor(pWnd, nHitTest, message)==TRUE)
+		{
+			return TRUE;
+		}
+		if(m_pictureColor2.view.OnSetCursor(pWnd, nHitTest, message)==TRUE)
+		{
+			return TRUE;
+		}
+		return CDialogEx::OnSetCursor(pWnd, nHitTest, message);
+}
+
 BOOL CSetTransparentDlg::PreTranslateMessage(MSG* pMsg)
 {
 	// TODO: ここに特定なコードを追加するか、もしくは基本クラスを呼び出してください。
@@ -116,8 +130,34 @@ BOOL CSetTransparentDlg::PreTranslateMessage(MSG* pMsg)
 
 void CSetTransparentDlg::OnMouseMove(UINT nFlags, CPoint point)
 {
+	CPoint pointLocal=point;
+	ClientToScreen(&pointLocal);
+	m_pictureColor1.ScreenToClient(&pointLocal);
+	CRect rect;
+	m_pictureColor1.GetClientRect(&rect);
+	if((isInTheRange(pointLocal.x,rect.left,rect.right) == true) && (isInTheRange(pointLocal.y,rect.top,rect.bottom) == true))
+	{
+		m_pictureColor1.view.OnMouseMove(nFlags, pointLocal, &m_pictureColor1.m_image, &m_pictureColor1);
+		return;
+	}
+	else
+	{
+		m_pictureColor1.view.SetMouseMode( CHANGE_OUT_OF_REGION);
+	}
+	pointLocal=point;
+	ClientToScreen(&pointLocal);
+	m_pictureColor2.ScreenToClient(&pointLocal);
+	m_pictureColor2.GetClientRect(&rect);
+	if((isInTheRange(pointLocal.x,rect.left,rect.right) == true) && (isInTheRange(pointLocal.y,rect.top,rect.bottom) == true))
+	{
+	m_pictureColor2.view.OnMouseMove(nFlags, pointLocal, &m_pictureColor2.m_image, &m_pictureColor2);
+		return;
+	}
+	else
+	{
+		m_pictureColor2.view.SetMouseMode( CHANGE_OUT_OF_REGION);
+	}
 
-	m_pictureColor1.OnMouseMove(nFlags, point);
 	CDialogEx::OnMouseMove(nFlags, point);
 }
 

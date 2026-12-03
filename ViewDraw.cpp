@@ -891,6 +891,7 @@ BOOL ViewDraw::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 	{
 		switch(m_enumMouseMode)
 		{
+		case CHANGE_OUT_OF_REGION:{return FALSE;}
 		case CHANGE_NONE:{SetCursor(AfxGetApp()->LoadCursorW(IDC_CURSOR_CROSS));return TRUE;}
 		case CHANGE_L:{SetCursor(AfxGetApp()->LoadStandardCursor(IDC_SIZEWE));return TRUE;}
 		case CHANGE_R:{SetCursor(AfxGetApp()->LoadStandardCursor(IDC_SIZEWE));return TRUE;}
@@ -907,5 +908,7 @@ BOOL ViewDraw::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 		case CHANGE_LINE1_2ND:{}
 		}
 	}
+	AfxGetApp()->LoadCursorW(IDC_ARROW);
+	
 	return FALSE;
 }
