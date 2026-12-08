@@ -36,6 +36,8 @@ void CSetTransparentDlg::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CSetTransparentDlg, CDialogEx)
 	ON_WM_MOUSEMOVE()
+	ON_WM_LBUTTONDOWN()
+	ON_WM_LBUTTONUP()
 	ON_BN_CLICKED(IDOK, &CSetTransparentDlg::OnBnClickedOk)
 	ON_EN_CHANGE(IDC_SET_TRANSPARENT_EDIT_ALPHA, &CSetTransparentDlg::OnChangeSetTransparentEditAlpha)
 	ON_WM_SETCURSOR()
@@ -128,29 +130,33 @@ BOOL CSetTransparentDlg::PreTranslateMessage(MSG* pMsg)
 }
 
 
-void CSetTransparentDlg::OnMouseMove(UINT nFlags, CPoint point)
+void CSetTransparentDlg::OnMouseMove(UINT nFlags, CPoint point_v)
 {
-	CPoint pointLocal=point;
-	ClientToScreen(&pointLocal);
-	m_pictureColor1.ScreenToClient(&pointLocal);
+	CPoint pointLocal_v=point_v;
+	ClientToScreen(&pointLocal_v);
+	m_pictureColor1.ScreenToClient(&pointLocal_v);
 	CRect rect;
 	m_pictureColor1.GetClientRect(&rect);
-	if((isInTheRange(pointLocal.x,rect.left,rect.right) == true) && (isInTheRange(pointLocal.y,rect.top,rect.bottom) == true))
+	if((isInTheRange(pointLocal_v.x,rect.left,rect.right) == true) && (isInTheRange(pointLocal_v.y,rect.top,rect.bottom) == true))
 	{
-		m_pictureColor1.view.OnMouseMove(nFlags, pointLocal, &m_pictureColor1.m_image, &m_pictureColor1);
+		m_pictureColor1.view.OnMouseMove(nFlags, pointLocal_v, &m_pictureColor1.m_image, &m_pictureColor1);
+	m_pictureColor1.Refresh();
+	CDialogEx::OnMouseMove(nFlags, point_v);
 		return;
 	}
 	else
 	{
 		m_pictureColor1.view.SetMouseMode( CHANGE_OUT_OF_REGION);
 	}
-	pointLocal=point;
-	ClientToScreen(&pointLocal);
-	m_pictureColor2.ScreenToClient(&pointLocal);
+	pointLocal_v=point_v;
+	ClientToScreen(&pointLocal_v);
+	m_pictureColor2.ScreenToClient(&pointLocal_v);
 	m_pictureColor2.GetClientRect(&rect);
-	if((isInTheRange(pointLocal.x,rect.left,rect.right) == true) && (isInTheRange(pointLocal.y,rect.top,rect.bottom) == true))
+	if((isInTheRange(pointLocal_v.x,rect.left,rect.right) == true) && (isInTheRange(pointLocal_v.y,rect.top,rect.bottom) == true))
 	{
-	m_pictureColor2.view.OnMouseMove(nFlags, pointLocal, &m_pictureColor2.m_image, &m_pictureColor2);
+		m_pictureColor2.view.OnMouseMove(nFlags, pointLocal_v, &m_pictureColor2.m_image, &m_pictureColor2);
+	m_pictureColor2.Refresh();
+	CDialogEx::OnMouseMove(nFlags, point_v);
 		return;
 	}
 	else
@@ -158,9 +164,47 @@ void CSetTransparentDlg::OnMouseMove(UINT nFlags, CPoint point)
 		m_pictureColor2.view.SetMouseMode( CHANGE_OUT_OF_REGION);
 	}
 
-	CDialogEx::OnMouseMove(nFlags, point);
+	CDialogEx::OnMouseMove(nFlags, point_v);
 }
 
+
+void CSetTransparentDlg::OnLButtonDown(UINT nFlags, CPoint point_v)
+{
+	/*
+	CPoint pointLocal_v=point_v;
+	ClientToScreen(&pointLocal_v);
+	m_pictureColor1.ScreenToClient(&pointLocal_v);
+	CRect rect;
+	m_pictureColor1.GetClientRect(&rect);
+	if((isInTheRange(pointLocal_v.x,rect.left,rect.right) == true) && (isInTheRange(pointLocal_v.y,rect.top,rect.bottom) == true))
+	{
+	m_pictureColor1.view.OnLButtonDown(nFlags, pointLocal_v, &m_pictureColor1.m_image, &m_pictureColor1);
+	CDialogEx::OnLButtonDown(nFlags, point_v);
+	return;
+	}
+	*/
+	
+	CDialogEx::OnLButtonDown(nFlags, point_v);
+}
+
+
+void CSetTransparentDlg::OnLButtonUp(UINT nFlags, CPoint point_v)
+{
+	/*
+	CPoint pointLocal_v=point_v;
+	ClientToScreen(&pointLocal_v);
+	m_pictureColor1.ScreenToClient(&pointLocal_v);
+	CRect rect;
+	m_pictureColor1.GetClientRect(&rect);
+	if((isInTheRange(pointLocal_v.x,rect.left,rect.right) == true) && (isInTheRange(pointLocal_v.y,rect.top,rect.bottom) == true))
+	{
+		m_pictureColor1.view.OnLButtonUp(nFlags, pointLocal_v, true, &m_pictureColor1.m_image, &m_pictureColor1,&pointLocal_v);
+	CDialogEx::OnLButtonUp(nFlags, point_v);
+		return;
+	}
+	*/
+	CDialogEx::OnLButtonUp(nFlags, point_v);
+}
 
 void CSetTransparentDlg::OnBnClickedOk()
 {

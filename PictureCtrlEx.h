@@ -7,6 +7,7 @@
 class CPictureCtrlEx : public CStatic
 {
 public:
+	bool m_bPaint;
 	ViewDraw view;
 	PanImage m_image;
 	int iID;
@@ -19,6 +20,7 @@ public:
 	void Refresh();
 	CPictureCtrlEx()
 	{
+		m_bPaint=true;
 	}
 
 protected:

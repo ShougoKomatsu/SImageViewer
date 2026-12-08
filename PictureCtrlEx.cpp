@@ -25,6 +25,7 @@ void CPictureCtrlEx::OnMouseMove(UINT nFlags, CPoint point)
 static int iIDLast=0;
 void CPictureCtrlEx::OnPaint()
 {
+	if(m_bPaint==false){return;}
 	//	if(iID==iIDLast){return;}
 	//	iIDLast=iID;
 	CPaintDC dc(this);
@@ -46,6 +47,7 @@ void CPictureCtrlEx::OnPaint()
 }
 void CPictureCtrlEx::Refresh()
 {
+	if(m_bPaint==false){return;}
 	OnPaint();
 	Invalidate();
 }
