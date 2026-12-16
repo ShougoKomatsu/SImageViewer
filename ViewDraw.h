@@ -70,6 +70,7 @@ struct Line
 
 class ViewDraw
 {
+	bool m_bModified[4];
 private:
 	bool m_bCentered;
 	CRect m_Rect_i;
@@ -174,6 +175,7 @@ public:
 	void SetRect_v(const CRect* rect_in){ if(rect_in==NULL){m_Rect_v.SetRectEmpty();}else{m_Rect_v=(*rect_in);}}
 	void Init()
 	{
+		for(int i=0; i<4; i++){m_bModified[i]=false;}
 		m_enumMouseMode = CHANGE_NONE;
 	m_byBG_R=127;
 	m_byBG_G=127;
