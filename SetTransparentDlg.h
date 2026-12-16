@@ -15,12 +15,12 @@ public:
 	CImage m_image;
 	CImage m_imageTransparent;
 
-	double dH_Max;
-	double dH_Min;
-	double dS_Max;
-	double dS_Min;
-	double dV_Max;
-	double dV_Min;
+	double m_dH_Max;
+	double m_dH_Min;
+	double m_dS_Max;
+	double m_dS_Min;
+	double m_dV_Max;
+	double m_dV_Min;
 
 	CImage m_imageColor1;
 	CImage m_imageColor2;
@@ -31,8 +31,21 @@ public:
 
 	int m_iUniAlpha;
 	CEditEx m_editUniAlpha;
+	CEditEx m_edit_H_Min;
+	CEditEx m_edit_H_Max;
+	CEditEx m_edit_S_Min;
+	CEditEx m_edit_S_Max;
+	CEditEx m_edit_V_Min;
+	CEditEx m_edit_V_Max;
 	CString m_sEditUniAlpha;
+	CString m_sEdit_H_Min;
+	CString m_sEdit_H_Max;
+	CString m_sEdit_S_Min;
+	CString m_sEdit_S_Max;
+	CString m_sEdit_V_Min;
+	CString m_sEdit_V_Max;
 
+	void SetValueByImg();
 	CSetTransparentDlg(CWnd* pParent = NULL);   // 標準コンストラクター
 	virtual ~CSetTransparentDlg();
 
