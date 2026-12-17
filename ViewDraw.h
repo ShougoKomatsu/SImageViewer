@@ -70,7 +70,6 @@ struct Line
 
 class ViewDraw
 {
-	bool m_bModified[4];
 private:
 	bool m_bCentered;
 	CRect m_Rect_i;
@@ -95,6 +94,7 @@ private:
 	BYTE m_byBG_B;
 
 public:
+	bool m_bModified[4];
 	void SetCentered(const bool bTF){m_bCentered=bTF;}
 	void SetBGColor(const BYTE byR, const BYTE byG, const BYTE byB)
 	{

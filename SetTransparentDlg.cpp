@@ -83,12 +83,12 @@ BOOL CSetTransparentDlg::OnInitDialog()
 	m_dS_Min = 0.5;
 	m_dS_Max = 0.7;
 	
-	m_sEdit_S_Min.Format(_T("%.1f"), m_dS_Min);
-	m_sEdit_S_Max.Format(_T("%.1f"), m_dS_Max);
+	m_sEdit_S_Min.Format(_T("%.3f"), m_dS_Min);
+	m_sEdit_S_Max.Format(_T("%.3f"), m_dS_Max);
 	m_dV_Min = 0.7;
 	m_dV_Max = 0.9;
-	m_sEdit_V_Min.Format(_T("%.1f"), m_dV_Min);
-	m_sEdit_V_Max.Format(_T("%.1f"), m_dV_Max);
+	m_sEdit_V_Min.Format(_T("%.3f"), m_dV_Min);
+	m_sEdit_V_Max.Format(_T("%.3f"), m_dV_Max);
 
 	int iRMin = min(255, max(0, 256 - m_dS_Max * 256));
 	int iRMax = min(255, max(0, 256 - m_dS_Min * 256));
@@ -126,39 +126,64 @@ BOOL CSetTransparentDlg::OnInitDialog()
 }
 
 
-	void CSetTransparentDlg::SetValueByImg()
-	{
-					CRect rect_i;
-			rect_i = m_pictureColor1.view.GetRect_i();
-			m_dH_Min  = rect_i.left/256.0*360.0; 
-			m_dH_Max  = rect_i.right/256.0*360.0; 
+void CSetTransparentDlg::SetValueByImg()
+{
+	CRect rect_i;
+	rect_i = m_pictureColor1.view.GetRect_i();
+	if(m_pictureColor1.GetModifiedRect(3)==true){m_dH_Min  = rect_i.left/256.0*360.0;}
+	if(m_pictureColor1.GetModifiedRect(1)==true){m_dH_Max  = rect_i.right/256.0*360.0;}
+	if(m_pictureColor1.GetModifiedRect(2)==true){m_dS_Min  = (256-rect_i.bottom)/256.0;}
+	if(m_pictureColor1.GetModifiedRect(0)==true){m_dS_Max  = (256-rect_i.top)/256.0;}
+	m_pictureColor1.ResetRectModified();
 
-			m_dS_Min  = (256-rect_i.bottom)/256.0; 
-			m_dS_Max  = (256-rect_i.top)/256.0; 
-			rect_i = m_pictureColor2.view.GetRect_i();
+	rect_i = m_pictureColor2.view.GetRect_i();
+	if(m_pictureColor2.GetModifiedRect(1)==true){m_dV_Min  = (256-rect_i.right)/256.0;}
+	if(m_pictureColor2.GetModifiedRect(3)==true){m_dV_Max  = (256-rect_i.left)/256.0;}
+	if(m_pictureColor2.GetModifiedRect(2)==true){m_dS_Min  = (256-rect_i.bottom)/256.0;}
+	if(m_pictureColor2.GetModifiedRect(0)==true){m_dS_Max  = (256-rect_i.top)/256.0;}
+	m_pictureColor2.ResetRectModified();
 
-			m_dV_Min  = (256-rect_i.left)/256.0; 
-			m_dV_Max  = (256-rect_i.right)/256.0; 
+	GenVSImage(&m_imageColor2, 256, 256, (m_dH_Min+m_dH_Max)/2, 1, 0, 0, 1);
+	m_pictureColor2.m_image.Set(IMAGE_TYPE_CIMAGE, NULL, NULL, 0, 0, &m_imageColor2, VALUE_IMAGE_CLIP_0_TO_255, _T("temp"));
+	m_pictureColor2.Refresh();
 
-			m_sEdit_H_Min.Format(_T("%.1f"), m_dH_Min);
-			m_sEdit_H_Max.Format(_T("%.1f"), m_dH_Max);
-			m_sEdit_S_Min.Format(_T("%.1f"), m_dS_Min);
-			m_sEdit_S_Max.Format(_T("%.1f"), m_dS_Max);
-			m_sEdit_V_Min.Format(_T("%.1f"), m_dV_Min);
-			m_sEdit_V_Max.Format(_T("%.1f"), m_dV_Max);
-			((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_H_MAX))->SetWindowTextW(LPCTSTR(m_sEdit_H_Max));
-			((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_H_MIN))->SetWindowTextW(LPCTSTR(m_sEdit_H_Min));
-			((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_S_MAX))->SetWindowTextW(LPCTSTR(m_sEdit_S_Max));
-			((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_S_MIN))->SetWindowTextW(LPCTSTR(m_sEdit_S_Min));
-			((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_V_MAX))->SetWindowTextW(LPCTSTR(m_sEdit_V_Max));
-			((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_V_MIN))->SetWindowTextW(LPCTSTR(m_sEdit_V_Min));
-			m_edit_H_Min.SetFocus();
-			m_edit_H_Max.SetFocus();
-			m_edit_S_Min.SetFocus();
-			m_edit_S_Max.SetFocus();
-			m_edit_V_Min.SetFocus();
-			m_edit_V_Max.SetFocus();
+	int iRMin = min(255, max(0, 256 - m_dS_Max * 256));
+	int iRMax = min(255, max(0, 256 - m_dS_Min * 256));
+	int iCMin = min(255, max(0, m_dH_Min/360.0 * 256));
+	int iCMax = min(255, max(0, m_dH_Max/360.0 * 256));
+	CRect rect;
+	rect.SetRect(iCMin, iRMin, iCMax, iRMax);
+	m_pictureColor1.view.SetRect_i(&rect);
+	m_pictureColor1.Refresh();
 
+	iCMin = min(255, max(0, 256 - m_dV_Max * 256));	
+	iCMax = min(255, max(0, 256 - m_dV_Min * 256));
+	iRMin = min(255, max(0, 256 - m_dS_Max * 256));
+	iRMax = min(255, max(0, 256 - m_dS_Min * 256));
+
+	rect.SetRect(iCMin, iRMin, iCMax, iRMax);
+	m_pictureColor2.view.SetRect_i(&rect);
+	m_pictureColor2.Refresh();
+
+	m_sEdit_H_Min.Format(_T("%.1f"), m_dH_Min);
+	m_sEdit_H_Max.Format(_T("%.1f"), m_dH_Max);
+	m_sEdit_S_Min.Format(_T("%.3f"), m_dS_Min);
+	m_sEdit_S_Max.Format(_T("%.3f"), m_dS_Max);
+	m_sEdit_V_Min.Format(_T("%.3f"), m_dV_Min);
+	m_sEdit_V_Max.Format(_T("%.3f"), m_dV_Max);
+	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_H_MAX))->SetWindowTextW(LPCTSTR(m_sEdit_H_Max));
+	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_H_MIN))->SetWindowTextW(LPCTSTR(m_sEdit_H_Min));
+	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_S_MAX))->SetWindowTextW(LPCTSTR(m_sEdit_S_Max));
+	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_S_MIN))->SetWindowTextW(LPCTSTR(m_sEdit_S_Min));
+	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_V_MAX))->SetWindowTextW(LPCTSTR(m_sEdit_V_Max));
+	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_V_MIN))->SetWindowTextW(LPCTSTR(m_sEdit_V_Min));
+	m_edit_H_Min.SetFocus();
+	m_edit_H_Max.SetFocus();
+	m_edit_S_Min.SetFocus();
+	m_edit_S_Max.SetFocus();
+	m_edit_V_Min.SetFocus();
+	m_edit_V_Max.SetFocus();
+	
 	}
 
 BOOL CSetTransparentDlg::PreTranslateMessage(MSG* pMsg)
