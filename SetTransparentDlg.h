@@ -12,6 +12,7 @@ class CSetTransparentDlg : public CDialogEx
 	DECLARE_DYNAMIC(CSetTransparentDlg)
 
 public:
+//	bool m_bByImage;
 	CImage m_image;
 	CImage m_imageTransparent;
 
@@ -46,6 +47,7 @@ public:
 	CString m_sEdit_V_Max;
 
 	void SetValueByImg();
+	void SetValueByText(const double dH_min, const double dH_max, const double dS_min, const double dS_max, const double dV_min, const double dV_max);
 	CSetTransparentDlg(CWnd* pParent = NULL);   // 標準コンストラクター
 	virtual ~CSetTransparentDlg();
 
@@ -61,4 +63,11 @@ public:
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
 	afx_msg void OnBnClickedOk();
 	afx_msg void OnChangeSetTransparentEditAlpha();
+//	afx_msg void OnChangeSetTransparentEditHMax();
+//	afx_msg void OnChangeSetTransparentEditHMin();
+//	afx_msg void OnChangeSetTransparentEditSMax();
+//	afx_msg void OnChangeSetTransparentEditSMin();
+//	afx_msg void OnChangeSetTransparentEditVMax();
+//	afx_msg void OnChangeSetTransparentEditVMin();
+	afx_msg void OnBnClickedSetTransparentButtonSetHsv();
 };

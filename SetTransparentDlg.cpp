@@ -14,7 +14,8 @@ IMPLEMENT_DYNAMIC(CSetTransparentDlg, CDialogEx)
 CSetTransparentDlg::CSetTransparentDlg(CWnd* pParent /*=NULL*/)
 	: CDialogEx(CSetTransparentDlg::IDD, pParent)
 {
-
+	
+//m_bByImage = false;
 }
 
 CSetTransparentDlg::~CSetTransparentDlg()
@@ -50,6 +51,13 @@ void CSetTransparentDlg::DoDataExchange(CDataExchange* pDX)
 BEGIN_MESSAGE_MAP(CSetTransparentDlg, CDialogEx)
 	ON_BN_CLICKED(IDOK, &CSetTransparentDlg::OnBnClickedOk)
 	ON_EN_CHANGE(IDC_SET_TRANSPARENT_EDIT_ALPHA, &CSetTransparentDlg::OnChangeSetTransparentEditAlpha)
+//	ON_EN_CHANGE(IDC_SET_TRANSPARENT_EDIT_H_MAX, &CSetTransparentDlg::OnChangeSetTransparentEditHMax)
+//	ON_EN_CHANGE(IDC_SET_TRANSPARENT_EDIT_H_MIN, &CSetTransparentDlg::OnChangeSetTransparentEditHMin)
+//	ON_EN_CHANGE(IDC_SET_TRANSPARENT_EDIT_S_MAX, &CSetTransparentDlg::OnChangeSetTransparentEditSMax)
+//	ON_EN_CHANGE(IDC_SET_TRANSPARENT_EDIT_S_MIN, &CSetTransparentDlg::OnChangeSetTransparentEditSMin)
+//	ON_EN_CHANGE(IDC_SET_TRANSPARENT_EDIT_V_MAX, &CSetTransparentDlg::OnChangeSetTransparentEditVMax)
+//	ON_EN_CHANGE(IDC_SET_TRANSPARENT_EDIT_V_MIN, &CSetTransparentDlg::OnChangeSetTransparentEditVMin)
+ON_BN_CLICKED(IDC_SET_TRANSPARENT_BUTTON_SET_HSV, &CSetTransparentDlg::OnBnClickedSetTransparentButtonSetHsv)
 END_MESSAGE_MAP()
 
 
@@ -126,6 +134,40 @@ BOOL CSetTransparentDlg::OnInitDialog()
 }
 
 
+	void CSetTransparentDlg::SetValueByText(const double dH_min, const double dH_max, const double dS_min, const double dS_max, const double dV_min, const double dV_max)
+{
+//	if(m_bByImage == true){m_bByImage=false;  return;}
+
+	m_dH_Min=dH_min;
+	m_dH_Max=dH_max;
+	m_dS_Min=dS_min;
+	m_dS_Max=dS_max;
+	m_dV_Min=dV_min;
+	m_dV_Max=dV_max;
+
+	GenVSImage(&m_imageColor2, 256, 256, (m_dH_Min+m_dH_Max)/2, 1, 0, 0, 1);
+	m_pictureColor2.m_image.Set(IMAGE_TYPE_CIMAGE, NULL, NULL, 0, 0, &m_imageColor2, VALUE_IMAGE_CLIP_0_TO_255, _T("temp"));
+	m_pictureColor2.Refresh();
+
+	int iRMin = min(255, max(0, 256 - m_dS_Max * 256));
+	int iRMax = min(255, max(0, 256 - m_dS_Min * 256));
+	int iCMin = min(255, max(0, m_dH_Min/360.0 * 256));
+	int iCMax = min(255, max(0, m_dH_Max/360.0 * 256));
+	CRect rect;
+	rect.SetRect(iCMin, iRMin, iCMax, iRMax);
+	m_pictureColor1.view.SetRect_i(&rect);
+	m_pictureColor1.Refresh();
+
+	iCMin = min(255, max(0, 256 - m_dV_Max * 256));	
+	iCMax = min(255, max(0, 256 - m_dV_Min * 256));
+	iRMin = min(255, max(0, 256 - m_dS_Max * 256));
+	iRMax = min(255, max(0, 256 - m_dS_Min * 256));
+
+	rect.SetRect(iCMin, iRMin, iCMax, iRMax);
+	m_pictureColor2.view.SetRect_i(&rect);
+	m_pictureColor2.Refresh();
+
+	}
 void CSetTransparentDlg::SetValueByImg()
 {
 	CRect rect_i;
@@ -164,7 +206,7 @@ void CSetTransparentDlg::SetValueByImg()
 	rect.SetRect(iCMin, iRMin, iCMax, iRMax);
 	m_pictureColor2.view.SetRect_i(&rect);
 	m_pictureColor2.Refresh();
-
+	
 	m_sEdit_H_Min.Format(_T("%.1f"), m_dH_Min);
 	m_sEdit_H_Max.Format(_T("%.1f"), m_dH_Max);
 	m_sEdit_S_Min.Format(_T("%.3f"), m_dS_Min);
@@ -177,6 +219,7 @@ void CSetTransparentDlg::SetValueByImg()
 	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_S_MIN))->SetWindowTextW(LPCTSTR(m_sEdit_S_Min));
 	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_V_MAX))->SetWindowTextW(LPCTSTR(m_sEdit_V_Max));
 	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_V_MIN))->SetWindowTextW(LPCTSTR(m_sEdit_V_Min));
+	
 	m_edit_H_Min.SetFocus();
 	m_edit_H_Max.SetFocus();
 	m_edit_S_Min.SetFocus();
@@ -243,3 +286,64 @@ void CSetTransparentDlg::OnChangeSetTransparentEditAlpha()
 	m_pictureAfter.Refresh();
 }
 
+/*
+
+void CSetTransparentDlg::OnChangeSetTransparentEditHMax()
+{
+	UpdateData(TRUE);
+	double dVal = _ttof((LPCTSTR)m_sEdit_H_Max);
+	SetValueByText(m_dH_Min, dVal, m_dS_Min, m_dS_Max, m_dV_Min, m_dV_Max);
+}
+
+
+void CSetTransparentDlg::OnChangeSetTransparentEditHMin()
+{
+	UpdateData(TRUE);
+	double dVal = _ttof((LPCTSTR)m_sEdit_H_Min);
+	SetValueByText(dVal, m_dH_Max, m_dS_Min, m_dS_Max, m_dV_Min, m_dV_Max);
+}
+
+
+void CSetTransparentDlg::OnChangeSetTransparentEditSMax()
+{
+	UpdateData(TRUE);
+	double dVal = _ttof((LPCTSTR)m_sEdit_S_Max);
+	SetValueByText(m_dH_Min, m_dH_Max, m_dS_Min, dVal, m_dV_Min, m_dV_Max);
+}
+
+
+void CSetTransparentDlg::OnChangeSetTransparentEditSMin()
+{
+	UpdateData(TRUE);
+	double dVal = _ttof((LPCTSTR)m_sEdit_S_Min);
+	SetValueByText(m_dH_Min, m_dH_Max, dVal, m_dS_Max, m_dV_Min, m_dV_Max);
+}
+
+
+void CSetTransparentDlg::OnChangeSetTransparentEditVMax()
+{
+	UpdateData(TRUE);
+	double dVal = _ttof((LPCTSTR)m_sEdit_V_Max);
+	SetValueByText(m_dH_Min, m_dH_Max, m_dS_Min, m_dS_Max, m_dV_Min, dVal);
+}
+
+
+void CSetTransparentDlg::OnChangeSetTransparentEditVMin()
+{
+	UpdateData(TRUE);
+	double dVal = _ttof((LPCTSTR)m_sEdit_V_Min);
+	SetValueByText(m_dH_Min, m_dH_Max, m_dS_Min, m_dS_Max, dVal, m_dV_Max);
+}
+*/
+
+void CSetTransparentDlg::OnBnClickedSetTransparentButtonSetHsv()
+{
+	UpdateData(TRUE);
+	m_dH_Max = _ttof((LPCTSTR)m_sEdit_H_Max);
+	m_dH_Min = _ttof((LPCTSTR)m_sEdit_H_Min);
+	m_dS_Max = _ttof((LPCTSTR)m_sEdit_S_Max);
+	m_dS_Min = _ttof((LPCTSTR)m_sEdit_S_Min);
+	m_dV_Max = _ttof((LPCTSTR)m_sEdit_V_Max);
+	m_dV_Min = _ttof((LPCTSTR)m_sEdit_V_Min);
+	SetValueByText(m_dH_Min, m_dH_Max, m_dS_Min, m_dS_Max, m_dV_Min, m_dV_Max);
+}
