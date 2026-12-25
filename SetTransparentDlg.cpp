@@ -58,6 +58,7 @@ BEGIN_MESSAGE_MAP(CSetTransparentDlg, CDialogEx)
 //	ON_EN_CHANGE(IDC_SET_TRANSPARENT_EDIT_V_MAX, &CSetTransparentDlg::OnChangeSetTransparentEditVMax)
 //	ON_EN_CHANGE(IDC_SET_TRANSPARENT_EDIT_V_MIN, &CSetTransparentDlg::OnChangeSetTransparentEditVMin)
 ON_BN_CLICKED(IDC_SET_TRANSPARENT_BUTTON_SET_HSV, &CSetTransparentDlg::OnBnClickedSetTransparentButtonSetHsv)
+ON_BN_CLICKED(IDC_SET_TRANSPARENT_BUTTON_ALL_COLOR, &CSetTransparentDlg::OnBnClickedSetTransparentButtonAllColor)
 END_MESSAGE_MAP()
 
 
@@ -68,7 +69,7 @@ BOOL CSetTransparentDlg::OnInitDialog()
 {
 	CDialogEx::OnInitDialog();
 
-	((CButton*)GetDlgItem(IDC_SET_TRANSPARENT_RADIO_UNIALPHA))->SetCheck(TRUE);
+//	((CButton*)GetDlgItem(IDC_SET_TRANSPARENT_RADIO_UNIALPHA))->SetCheck(TRUE);
 	
 	CopyImage_CImage(&m_image,&m_imageTransparent);
 
@@ -118,6 +119,7 @@ BOOL CSetTransparentDlg::OnInitDialog()
 
 	m_pictureColor2.m_image.Set(IMAGE_TYPE_CIMAGE, NULL, NULL, 0, 0, &m_imageColor2, VALUE_IMAGE_CLIP_0_TO_255, _T("temp"));
 	m_pictureColor2.Refresh();
+	m_sEditUniAlpha.Format(_T("255"));
 			UpdateData(FALSE);
 
 //	m_pictureColor1.m_bHBar2=true;
@@ -128,6 +130,8 @@ BOOL CSetTransparentDlg::OnInitDialog()
 	
 //	m_pictureColor1.m_bVBar2=true;
 //	m_pictureColor1.m_iVBar2=100;
+
+			this->SetForegroundWindow();
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 例外 : OCX プロパティ ページは必ず FALSE を返します。
@@ -166,7 +170,7 @@ BOOL CSetTransparentDlg::OnInitDialog()
 	rect.SetRect(iCMin, iRMin, iCMax, iRMax);
 	m_pictureColor2.view.SetRect_i(&rect);
 	m_pictureColor2.Refresh();
-
+	SetAlpha();
 	}
 void CSetTransparentDlg::SetValueByImg()
 {
@@ -227,6 +231,7 @@ void CSetTransparentDlg::SetValueByImg()
 	m_edit_V_Min.SetFocus();
 	m_edit_V_Max.SetFocus();
 	
+	SetAlpha();
 	}
 
 BOOL CSetTransparentDlg::PreTranslateMessage(MSG* pMsg)
@@ -258,19 +263,22 @@ BOOL CSetTransparentDlg::PreTranslateMessage(MSG* pMsg)
 void CSetTransparentDlg::OnBnClickedOk()
 {
 	UpdateData(TRUE);
-	if(((CButton*)GetDlgItem(IDC_SET_TRANSPARENT_RADIO_UNIALPHA))->GetCheck()==TRUE){m_iUniAlpha = _ttoi(m_sEditUniAlpha);}
+//	if(((CButton*)GetDlgItem(IDC_SET_TRANSPARENT_RADIO_UNIALPHA))->GetCheck()==TRUE){m_iUniAlpha = _ttoi(m_sEditUniAlpha);}
 
-
+	SetAlpha();
 	CDialogEx::OnOK();
 }
 
-
-void CSetTransparentDlg::OnChangeSetTransparentEditAlpha()
-{
+	void CSetTransparentDlg::SetAlpha()
+	{
+	UpdateData(TRUE);
 	ImgRGB imgRGB;
 	_ConvertImage(&m_image,&imgRGB);
 	ImgRGB imgRGB32;
 	imgRGB32.Set(imgRGB.iWidth, imgRGB.iHeight, CHANNEL_4_8RGBA);
+	
+	double dH, dS, dV;
+
 	for(int r=0; r<imgRGB32.iHeight; r++)
 	{
 		for(int c=0; c<imgRGB32.iWidth; c++)
@@ -278,12 +286,26 @@ void CSetTransparentDlg::OnChangeSetTransparentEditAlpha()
 			imgRGB32.byImgR[r*imgRGB32.iWidth+c]=imgRGB.byImgR[r*imgRGB32.iWidth+c];
 			imgRGB32.byImgG[r*imgRGB32.iWidth+c]=imgRGB.byImgG[r*imgRGB32.iWidth+c];
 			imgRGB32.byImgB[r*imgRGB32.iWidth+c]=imgRGB.byImgB[r*imgRGB32.iWidth+c];
+
+			RGBtoHSV(imgRGB.byImgR[r*imgRGB32.iWidth+c], imgRGB.byImgG[r*imgRGB32.iWidth+c], imgRGB.byImgB[r*imgRGB32.iWidth+c], &dH, &dS, &dV);
+			if(dH<m_dH_Min){imgRGB32.byImgA[r*imgRGB32.iWidth+c]=imgRGB.byImgA[r*imgRGB32.iWidth+c]; continue;}
+			if(dH>m_dH_Max){imgRGB32.byImgA[r*imgRGB32.iWidth+c]=imgRGB.byImgA[r*imgRGB32.iWidth+c]; continue;}
+			if(dS<m_dS_Min){imgRGB32.byImgA[r*imgRGB32.iWidth+c]=imgRGB.byImgA[r*imgRGB32.iWidth+c]; continue;}
+			if(dS>m_dS_Max){imgRGB32.byImgA[r*imgRGB32.iWidth+c]=imgRGB.byImgA[r*imgRGB32.iWidth+c]; continue;}
+			if(dV<m_dV_Min){imgRGB32.byImgA[r*imgRGB32.iWidth+c]=imgRGB.byImgA[r*imgRGB32.iWidth+c]; continue;}
+			if(dV>m_dV_Max){imgRGB32.byImgA[r*imgRGB32.iWidth+c]=imgRGB.byImgA[r*imgRGB32.iWidth+c]; continue;}
+
 			imgRGB32.byImgA[r*imgRGB32.iWidth+c]=_ttoi(m_sEditUniAlpha);
 		}
 	}
 	ConvertImage(&imgRGB32,&m_imageTransparent);
 	m_pictureAfter.m_image.Set(IMAGE_TYPE_CIMAGE, NULL, NULL, 0, 0, &m_imageTransparent, VALUE_IMAGE_CLIP_0_TO_255, _T("temp"));
 	m_pictureAfter.Refresh();
+	}
+
+void CSetTransparentDlg::OnChangeSetTransparentEditAlpha()
+{
+	SetAlpha();
 }
 
 /*
@@ -345,5 +367,37 @@ void CSetTransparentDlg::OnBnClickedSetTransparentButtonSetHsv()
 	m_dS_Min = _ttof((LPCTSTR)m_sEdit_S_Min);
 	m_dV_Max = _ttof((LPCTSTR)m_sEdit_V_Max);
 	m_dV_Min = _ttof((LPCTSTR)m_sEdit_V_Min);
+	SetValueByText(m_dH_Min, m_dH_Max, m_dS_Min, m_dS_Max, m_dV_Min, m_dV_Max);
+
+}
+
+
+void CSetTransparentDlg::OnBnClickedSetTransparentButtonAllColor()
+{
+	m_dH_Max = 360;
+	m_dH_Min = 0;
+	m_dS_Max = 1;
+	m_dS_Min = 0;
+	m_dV_Max = 1;
+	m_dV_Min = 0;
+	m_sEdit_H_Min.Format(_T("%.1f"), m_dH_Min);
+	m_sEdit_H_Max.Format(_T("%.1f"), m_dH_Max);
+	m_sEdit_S_Min.Format(_T("%.3f"), m_dS_Min);
+	m_sEdit_S_Max.Format(_T("%.3f"), m_dS_Max);
+	m_sEdit_V_Min.Format(_T("%.3f"), m_dV_Min);
+	m_sEdit_V_Max.Format(_T("%.3f"), m_dV_Max);
+	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_H_MAX))->SetWindowTextW(LPCTSTR(m_sEdit_H_Max));
+	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_H_MIN))->SetWindowTextW(LPCTSTR(m_sEdit_H_Min));
+	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_S_MAX))->SetWindowTextW(LPCTSTR(m_sEdit_S_Max));
+	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_S_MIN))->SetWindowTextW(LPCTSTR(m_sEdit_S_Min));
+	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_V_MAX))->SetWindowTextW(LPCTSTR(m_sEdit_V_Max));
+	((CEdit*)GetDlgItem(IDC_SET_TRANSPARENT_EDIT_V_MIN))->SetWindowTextW(LPCTSTR(m_sEdit_V_Min));
+	
+	m_edit_H_Min.SetFocus();
+	m_edit_H_Max.SetFocus();
+	m_edit_S_Min.SetFocus();
+	m_edit_S_Max.SetFocus();
+	m_edit_V_Min.SetFocus();
+	m_edit_V_Max.SetFocus();
 	SetValueByText(m_dH_Min, m_dH_Max, m_dS_Min, m_dS_Max, m_dV_Min, m_dV_Max);
 }

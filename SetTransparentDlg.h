@@ -15,7 +15,7 @@ public:
 //	bool m_bByImage;
 	CImage m_image;
 	CImage m_imageTransparent;
-
+	void SetAlpha();
 	double m_dH_Max;
 	double m_dH_Min;
 	double m_dS_Max;
@@ -70,4 +70,5 @@ public:
 //	afx_msg void OnChangeSetTransparentEditVMax();
 //	afx_msg void OnChangeSetTransparentEditVMin();
 	afx_msg void OnBnClickedSetTransparentButtonSetHsv();
+	afx_msg void OnBnClickedSetTransparentButtonAllColor();
 };

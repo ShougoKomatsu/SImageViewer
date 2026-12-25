@@ -870,21 +870,8 @@ IMPLEMENT_DYNCREATE(CSImageViewerView, CView)
 		INT_PTR iRet = dlg.DoModal();
 		if(iRet != IDOK){return;}
 
-		ImgRGB imgRGB;
-		_ConvertImage(m_image[m_iImageIndex].GetCurrentProcess(),&imgRGB);
-		ImgRGB imgRGB32;
-		imgRGB32.Set(imgRGB.iWidth, imgRGB.iHeight, CHANNEL_4_8RGBA);
-		for(int r=0; r<imgRGB32.iHeight; r++)
-		{
-			for(int c=0; c<imgRGB32.iWidth; c++)
-		{
-			imgRGB32.byImgR[r*imgRGB32.iWidth+c]=imgRGB.byImgR[r*imgRGB32.iWidth+c];
-			imgRGB32.byImgG[r*imgRGB32.iWidth+c]=imgRGB.byImgG[r*imgRGB32.iWidth+c];
-			imgRGB32.byImgB[r*imgRGB32.iWidth+c]=imgRGB.byImgB[r*imgRGB32.iWidth+c];
-			imgRGB32.byImgA[r*imgRGB32.iWidth+c]=dlg.m_iUniAlpha;
-		}
-		}
-			ConvertImage(&imgRGB32,m_image[m_iImageIndex].ProgressImageProcess());
+
+		CopyImage_CImage(dlg.m_pictureAfter.m_image.GetCImage(),m_image[m_iImageIndex].ProgressImageProcess());
 
 		SetTimer(TIMER_REFRESH,50,0);
 

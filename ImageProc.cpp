@@ -3475,54 +3475,6 @@ inline bool IsColorSame(const BYTE* pbyDataTemp, const int iPitch, const int iCo
 		return true;
 	}
 
-
-	inline void HSVtoRGB(BYTE* pbyDataR, BYTE* pbyDataG, BYTE* pbyDataB, double dH, double dS, double dV)
-	{
-		if(dH<=60)
-		{
-			(*pbyDataR)=BYTE(dV*255);
-			(*pbyDataG)=min(255, BYTE((1-dS*(60-dH)/60.0) * dV*255));
-			(*pbyDataB)=min(255, BYTE((1-dS)*dV*255));
-			return;
-		}
-		if(dH<=120)
-		{
-			(*pbyDataR)=min(255, BYTE((1-dS*(dH-60)/60.0) * dV*255));
-			(*pbyDataG)=BYTE(dV*255);
-			(*pbyDataB)=min(255, BYTE((1-dS)*dV*255));
-			return;
-		}
-		if(dH<=180)
-		{
-			(*pbyDataR)=min(255, BYTE((1-dS)*dV*255));
-			(*pbyDataG)=BYTE(dV*255);
-			(*pbyDataB)=min(255, BYTE((1-dS*(180-dH)/60.0) * dV*255));
-			return;
-		}
-		if(dH<=240)
-		{
-			(*pbyDataR)=min(255, BYTE((1-dS)*dV*255));
-			(*pbyDataG)=min(255, BYTE((1-dS*(dH-180)/60.0) * dV*255));
-			(*pbyDataB)=BYTE(dV*255);
-			return;
-		}
-		if(dH<=300)
-		{
-			(*pbyDataR)=min(255, BYTE((1-dS*(300-dH)/60.0) *dV* 255));
-			(*pbyDataG)=min(255, BYTE((1-dS)*dV*255));
-			(*pbyDataB)=BYTE(dV*255);
-			return;
-		}
-		if(dH<=360)
-		{
-			(*pbyDataR)=BYTE(dV*255);
-			(*pbyDataG)=min(255, BYTE((1-dS)*dV*255));
-			(*pbyDataB)=min(255, BYTE((1-dS*(dH-300)/60.0) *dV* 255));
-			return;
-		}
-		return;
-	}
-
 	void GenHSImage(CImage* imgDst, const int iWidth, const int iHeight, const double dHue0to360Min, const double dHue0to360Max, const double dSaturation0to1Min, const double dSaturation0to1Max, const double dBrightness0to1)
 	{
 		if(imgDst->IsNull()!=true){imgDst->Destroy();}

@@ -129,6 +129,104 @@ bool ConvertStrToInt(const CString sImage, const CString sSeparator, const int i
 extern const BYTE g_byFont_8_16[1992];
 extern const BYTE g_byFont_4_8[96];
 
+
+	inline void HSVtoRGB(BYTE* pbyDataR, BYTE* pbyDataG, BYTE* pbyDataB, double dH, double dS, double dV)
+	{
+		if(dH<=60)
+		{
+			(*pbyDataR)=BYTE(dV*255);
+			(*pbyDataG)=min(255, BYTE((1-dS*(60-dH)/60.0) * dV*255));
+			(*pbyDataB)=min(255, BYTE((1-dS)*dV*255));
+			return;
+		}
+		if(dH<=120)
+		{
+			(*pbyDataR)=min(255, BYTE((1-dS*(dH-60)/60.0) * dV*255));
+			(*pbyDataG)=BYTE(dV*255);
+			(*pbyDataB)=min(255, BYTE((1-dS)*dV*255));
+			return;
+		}
+		if(dH<=180)
+		{
+			(*pbyDataR)=min(255, BYTE((1-dS)*dV*255));
+			(*pbyDataG)=BYTE(dV*255);
+			(*pbyDataB)=min(255, BYTE((1-dS*(180-dH)/60.0) * dV*255));
+			return;
+		}
+		if(dH<=240)
+		{
+			(*pbyDataR)=min(255, BYTE((1-dS)*dV*255));
+			(*pbyDataG)=min(255, BYTE((1-dS*(dH-180)/60.0) * dV*255));
+			(*pbyDataB)=BYTE(dV*255);
+			return;
+		}
+		if(dH<=300)
+		{
+			(*pbyDataR)=min(255, BYTE((1-dS*(300-dH)/60.0) *dV* 255));
+			(*pbyDataG)=min(255, BYTE((1-dS)*dV*255));
+			(*pbyDataB)=BYTE(dV*255);
+			return;
+		}
+		if(dH<=360)
+		{
+			(*pbyDataR)=BYTE(dV*255);
+			(*pbyDataG)=min(255, BYTE((1-dS)*dV*255));
+			(*pbyDataB)=min(255, BYTE((1-dS*(dH-300)/60.0) *dV* 255));
+			return;
+		}
+		return;
+	}
+	
+	inline void RGBtoHSV(const BYTE byR, const BYTE byG, const BYTE byB, double* pdH, double* pdS, double* pdV)
+	{
+				BYTE byMax=(byR>=byG ? (byR >= byB ? byR : (byG>=byB ? byG : byB)) : (byG>=byB ? byG : byB));
+				BYTE byMin=(byR<=byG ? (byR <= byB ? byR : (byB<=byG ? byB : byG)) : (byB<=byG ? byB : byG));
+				if(byMax==0)
+				{
+					*pdH =0;
+					*pdS =0;
+					*pdV =0;
+					return;
+				}
+
+				if(byMax==byR)
+				{
+					if(byMin==byG)
+					{
+						//byMin==byG==byB‚Ì‚Æ‚«AbyMin=byB‚É‚È‚é‚Ì‚Å‚±‚±‚É‚Í—ˆ‚È‚¢
+						*pdH= 60.0*(5+(byMax-byB)/(byMax*1.0));
+					}
+					else
+					{
+						*pdH = 60.0*(0+(byMax-byG)/(byMax*1.0));
+					}
+				}
+				if(byMax==byG)
+				{
+					if(byMin==byB)
+					{
+						*pdH = 60.0*(1+(byMax-byR)/(byMax*1.0));
+					}
+					else
+					{
+						*pdH= 60.0*(2+(byMax-byB)/(byMax*1.0));
+					}
+				}
+				if(byMax==byB)
+				{
+					if(byMin==byR)
+					{
+						*pdH= 60.0*(3+(byMax-byG)/(byMax*1.0));
+					}
+					else
+					{
+						*pdH= 60.0*(4+(byMax-byR)/(byMax*1.0));
+					}
+				}
+				*pdS = (byMax-byMin)/(byMax*1.0);
+				*pdV = byMax/(255*1.0);
+		return;
+	}
 inline void SetRGBAValue(BYTE* pbyData, const int r, const int c, const int iPitch, const BYTE byR, const BYTE byG, const BYTE byB, const BYTE byA)
 {
 	pbyData[r*iPitch+4*c+2]=byR;
