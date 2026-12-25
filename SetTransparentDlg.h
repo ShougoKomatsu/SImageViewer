@@ -12,15 +12,16 @@ class CSetTransparentDlg : public CDialogEx
 	DECLARE_DYNAMIC(CSetTransparentDlg)
 
 public:
+//	bool m_bByImage;
 	CImage m_image;
 	CImage m_imageTransparent;
-
-	double dH_Max;
-	double dH_Min;
-	double dS_Max;
-	double dS_Min;
-	double dV_Max;
-	double dV_Min;
+	void SetAlpha();
+	double m_dH_Max;
+	double m_dH_Min;
+	double m_dS_Max;
+	double m_dS_Min;
+	double m_dV_Max;
+	double m_dV_Min;
 
 	CImage m_imageColor1;
 	CImage m_imageColor2;
@@ -31,8 +32,22 @@ public:
 
 	int m_iUniAlpha;
 	CEditEx m_editUniAlpha;
+	CEditEx m_edit_H_Min;
+	CEditEx m_edit_H_Max;
+	CEditEx m_edit_S_Min;
+	CEditEx m_edit_S_Max;
+	CEditEx m_edit_V_Min;
+	CEditEx m_edit_V_Max;
 	CString m_sEditUniAlpha;
+	CString m_sEdit_H_Min;
+	CString m_sEdit_H_Max;
+	CString m_sEdit_S_Min;
+	CString m_sEdit_S_Max;
+	CString m_sEdit_V_Min;
+	CString m_sEdit_V_Max;
 
+	void SetValueByImg();
+	void SetValueByText(const double dH_min, const double dH_max, const double dS_min, const double dS_max, const double dV_min, const double dV_max);
 	CSetTransparentDlg(CWnd* pParent = NULL);   // 標準コンストラクター
 	virtual ~CSetTransparentDlg();
 
@@ -46,10 +61,14 @@ protected:
 public:
 	virtual BOOL OnInitDialog();
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
-	afx_msg void OnMouseMove(UINT nFlags, CPoint point);
-	afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
-	afx_msg void OnLButtonUp(UINT nFlags, CPoint point);
 	afx_msg void OnBnClickedOk();
 	afx_msg void OnChangeSetTransparentEditAlpha();
-	afx_msg BOOL OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message);
+//	afx_msg void OnChangeSetTransparentEditHMax();
+//	afx_msg void OnChangeSetTransparentEditHMin();
+//	afx_msg void OnChangeSetTransparentEditSMax();
+//	afx_msg void OnChangeSetTransparentEditSMin();
+//	afx_msg void OnChangeSetTransparentEditVMax();
+//	afx_msg void OnChangeSetTransparentEditVMin();
+	afx_msg void OnBnClickedSetTransparentButtonSetHsv();
+	afx_msg void OnBnClickedSetTransparentButtonAllColor();
 };
